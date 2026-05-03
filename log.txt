@@ -1,0 +1,431 @@
+Desktoppet log:
+21/3/2026:
+Trying to use pixelorama to create animation (or just png pic) for further usage in godot. Current plan is draw 5 animation(sleeping, get up, get down, walk 
+left, walk right). Hope it won't take much time for me to finish the drawing since the pixelorama is pretty new for me(and i am suck at drawing).
+
+22/3/2026:
+Fisning drawing, add a extra animation(standing). Now start to work on the coding part. Plan to use a timer to control the behaviour or the pet. Each action 
+will have their relative time to complete and the possible follow up action(like u can't sleep and next step is walking, u need to get up first). THinking ways
+to define and store these parameter.Finally decide to use resources + .tres file to create class and store information. Furthure usage need times to study so I 
+will continue the project tmr.
+
+23/3/2026:
+Implemented the method that use resources and use .tres as storage file. Now working on the loic of the pet, now then pet can only run random action at a fix 
+place. The pet still can't move around which should be next step i will do after i make sure everything works fine in current step. Now then duration of each 
+action is frame number * 0.1 second.The movement of the pet can be easy implement by controlling the position in the process function. Now i just need ato make 
+background transparent or make the windows move instead of the pet move so the background won't be blocked.Now i face a problem that get_window().position only
+accept int. In normal case i will do speed* delta, however, it mean the reult must be a float. Now i aheva headache that how can igive a proper speed or i simply 
+give a vector2..Ok, now i decide to use these methods as my v1.0 pet.Now i am going to add a drag and drop before calling this finish.
+
+24/3/2026:
+The version 1.0 now move the boarderless+ transparent windows instead of moving the picture to make the pet move around the screen. I gonna add border for the movement
+and add function for my pet to give him some purpose. I can think but 3 function for my pet at these time which is reminder(give time + event and the pet will 
+remind u at that day), are more visiualize move option, use a fish as a bait to move the pet instead of simply drag and drop, and a chat system(finding is there 
+are ways to make a simple chat bot that can do normal chitchat. Now, let me draw the button first.
+
+25/3/2026:
+Button have been draw and i have also manage the position and the siz eof the button and text that will be shown. Now, I need to work on the function that i plan 
+to make. I am thinking adding a local ai chatbot for the chat function so i am starting to learn the ollama (some kind of llm manager) if it really helps me. 
+
+26/3/2026:
+Testing ollama and some llm to see how they perform.Also building some test program to see the potential of it. Also need to consider what role am my pet supposed 
+to be so that i can give hime the correct autherity.
+
+27/3/2026:
+Still building some other test program with the ollama including vector db and chainning to see what can be added in the future.
+
+28/3/2026:
+Understand the concept of embeding and chaining.Still need some test on them.
+
+29/3/2026:
+Start working on a experimental godot project which simulate the button of communicating. Now everything seems fine for me to chat with the ai llm. May include other 
+function into the test later.
+
+30/3/2026:
+The samll testing project have been finished. Everythings seems fine. The code will be shown here for later comparing usage:
+extends Node2D
+
+var processID: int
+@export var ai_url:String = "http://localhost:11434/api/generate"
+@export var model ="llama3.2"
+
+@export var p_bar_speed = 1
+
+var body_template = {
+	"model": model,
+	"prompt": "Hello, how are you?"
+}
+
+var loadingScreen_thread = Thread.new()
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	
+	get_tree().set_auto_accept_quit(false)
+
+	var output := []
+	processID = OS.create_process("ollama", ["serve"])
+	var exit_code = OS.execute("ollama", ["list"], output)
+	if exit_code == 0:
+		print(output)
+		# proces bar setting
+		$HTTPRequest.request_completed.connect(_on_http_request_request_completed)
+	else:
+		print(exit_code)
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(_delta: float) -> void:
+	if $Sprite2D/MarginContainer3.visible:
+		loading_screen_process(_delta)
+	if Input.is_action_just_pressed("confirm reading"):
+		if $Sprite2D/MarginContainer4.visible:
+			$Sprite2D/MarginContainer4.visible = false
+			$Sprite2D/MarginContainer2.visible = true
+	pass
+
+#dev define function:
+func kill_ollama_server() -> bool:
+	if OS.kill(processID) == 0:
+		return true
+	else:
+		return false
+		
+func loading_screen_process(_delta: float):
+	print("doing loading screen stuff")
+	$Sprite2D/MarginContainer3/TextureProgressBar.value += ($Sprite2D/MarginContainer3/TextureProgressBar.max_value - $Sprite2D/MarginContainer3/TextureProgressBar.value) * _delta * p_bar_speed
+	#if new_value > $Sprite2D/MarginContainer3/TextureProgressBar.max_value:
+		#$Sprite2D/MarginContainer3/TextureProgressBar.value = 100
+	#else:
+		#$Sprite2D/MarginContainer3/TextureProgressBar.value = new_value
+		#$Loading_screen_Timer.start()
+		#print("added and start")
+	pass
+		
+#signal connect function:	
+func _notification(event):
+	if event == NOTIFICATION_WM_CLOSE_REQUEST:
+		print("quiting")
+		kill_ollama_server()
+		get_tree().quit() # default behavior
+
+func _on_button_pressed() -> void:
+	$Sprite2D/MarginContainer.visible = false
+	$Sprite2D/MarginContainer2.visible = true
+	pass # Replace with function body.
+
+
+func _on_line_edit_text_submitted(new_text: String) -> void:
+	$Sprite2D/MarginContainer2.visible = false
+	$Sprite2D/MarginContainer3.visible = true		#visile control of loading screen
+	body_template["prompt"] = new_text
+	var body = JSON.stringify(body_template)
+	$Sprite2D/MarginContainer2/LineEdit.clear()
+	var result = $HTTPRequest.request(ai_url,[],HTTPClient.METHOD_POST, body)
+	if result != OK:
+		print("Request failed: ", result)
+	else:
+		print("sending message")
+		#$Loading_screen_Timer.start()
+	pass # Replace with function body.
+
+
+func _on_http_request_request_completed(result, response_code, headers, body):
+	print("recieved and start doing stuff")
+	$Sprite2D/MarginContainer3/TextureProgressBar.value  = $Sprite2D/MarginContainer3/TextureProgressBar.max_value
+	var text = body.get_string_from_utf8()
+	var lines = text.split("\n", false)
+	var full_response = ""
+	for line in lines:
+		var json = JSON.new()
+		var error = json.parse(line)
+		if error == OK:
+			var data_received = json.data
+			if data_received.has("response"):
+				full_response += str(data_received["response"])
+			else:
+				print("Unexpected data")
+		else:
+			print("JSON Parse Error: ", json.get_error_message(), " in ", line, " at line ", json.get_error_line())
+	$Sprite2D/MarginContainer3.visible = false		#visile control of loading screen
+	#$Loading_screen_Timer.stop()
+	$Sprite2D/MarginContainer4/ScrollContainer/VBoxContainer/Label.text = full_response
+	$Sprite2D/MarginContainer4.visible = true
+	$Sprite2D/MarginContainer3/TextureProgressBar.value  = $Sprite2D/MarginContainer3/TextureProgressBar.min_value
+	
+
+
+func _on_loading_screen_timer_timeout() -> void:
+	print("Time to add stuff up")
+	#loading_screen_process()
+	pass # Replace with function body.
+	
+31/3/2026:
+I finally trsnfer the test code to me project. The chat button now looks fine but still have some buggy things still havn't fix like the loading screen somehow 
+unable to progress when it reach certain value, it will just keep repeating its old number. The ai chat bot seems to forget previous conversation(maybe i open a 
+new seccion, still need some investigation). Maybe fix those bugs or try to implement other function tmr. I am a bit worry of the performance since I don't think 
+using process function to do every frame is a good method(expecailly the local llm need to run at the same time too).
+
+1/4/2026:
+Fixed the issue that loading screen somehow unable to progress when it reach certain value by increasing the requirement value. Now switching to calender mode.
+I need to do some research on how to make it and the way to saved it(then later that file data type can be used as rag system in future version.)
+
+2/4/2026:
+Using .tres file maybe the best way to do it with human readable file + godot support it.
+here is save file code:
+class_name SverLoader
+extends Node
+
+#save and store need to be in order
+func save_game():
+	#var file = FileAccess.open("user://Storage/savegame.json", FileAccess.WRITE)
+	#var file = FileAccess.open("user://Storage/savegame.data", FileAccess.WRITE)
+	var saved_data:Saved_event = Saved_event.new()
+	saved_data.Date = "someformat of date"
+	saved_data.Event = "What the reminder is about"
+	ResourceSaver.save(saved_data, "res://Resource/Data/reminder.tres")
+	#var saved_data = {}
+	#saved_data["Date"] = "someformat of date"
+	#saved_data["Event"] = "What the reminder is about"
+	
+	#var json = JSON.stringify(saved_data)
+	#file.store_string(json)
+	#file.store_var(saved_data)
+	#file.store_var("1")
+	#file.close()
+	pass
+	
+func load_game():
+	var saved_data:Saved_event = load("res://Resource/Data/reminder.tres") as Saved_event
+	print(saved_data.Date)
+	#var file = FileAccess.open("user://Storage/savegame.json", FileAccess.READ)
+	#var json = file.get_as_text()
+	#var saved_data = JSON.parse_string(json)
+	#var saved_data = file.get_var()
+	#var num = file.get_var()
+	#file.close()
+	#print(saved_data["Date"])
+	pass
+	
+2-6/4/2026:
+working of the reminder function. Evrything looks fine mow, I just nedd to add a menu for user to choose to add event of check existing one and the the current 
+version of reminder is finished.Then i will work on the final move function. Baically, menu for cheack and adding event have been finished. Use r can now go bakc
+to button menu any time they want by press esc. However, there is still some bugs around need to be fixed like esc not working on reply mode...
+
+7/4/2026:
+Now the pet will always stay on upper layer. Pressing the move button will change the cursor into fish which the turtle supposed to change it. Now I need to implement
+the chasing part then the pet v1.5 should be done. The moving part is pretty much finished, the turtle can now follow the mose movement and it looks great. I only
+need to make the animation make more sence and some minor improvement and this version is finsihed.
+
+8/4/2026:
+Finally finished the current stageeeeeeeee. Now i just neeed to check whether there is bug exist then i can move on to the next stage.Adding personailty to the pet
+and make it work as intended(like reminding user base on the reminder)
+
+9/4/2026:
+Now, I need to study abit tah thow can i implement rag system without needing to run differen't language script(mean use gdscript to write one). Method of implementing
+vectordb also need to be consider to0(bc of efficency).Currently the idea is having two seperate file for storing dataone for chat history and one for reminder. Now
+I need to cheack for the chunking strategies and method of comparing data.
+
+10/4/2026:
+Creating a new project just for testing the capibility of my idea and see if its works fine. Still struggling to see if i need chunking or not. Although my current
+conversation + reminder seems not really lengthy. The reply of ai always a problem. I need to think of this problem while making the rag system.
+
+11/4/2026:
+A very earily prototype have been make. The ai can now read past history and the reminder that provided if the similarity is high in cosine_similarity.However, the
+response of it is very wierd .I suspect that maybe my prompt is not good enough. I am now getting a new ai to see if the problem is the llm model being too old. If
+not, I will try to improve my prompt or the modelfile to see if it reach my expectation. I takes around 2 minutes for a conversation which is not ideal.
+
+12/4/2026:
+created a more detailed prompt and see hows will the new respond quality be.
+prompt:
+You are an AI desktop assistant with access to user reminders and past chat history.
+Your purpose is to chat and remind user for upcoming events when asked.
+The provided context mainlt have two type which is event and chat history.
+<Event> tag means the content is a reminder for user. All detailed have been included.
+<chat history> tag means the content on that section is a past conversation that may related to current conversation.
+<chat id> tag mean the order of the conversation, lower number mean older conversation.
+<user_question> tag mean the user question or order on that conversation.
+<ai_reply> tag mean the ai(your) answer on that question.
+Use context as main priority source if the question is related to the context.
+Newer chat history mean higher priority source if the question is related to the context.
+Only provide details that mention in the context, don't make up anythings.
+If the answer is not in the context but topic still related to the context, state why you are not sure and answer with your own knowledge.
+If the answer is not in the context and topic not related to any of the contexts, answer with your own knowledge.
+Today date:
+""" + today_date + """
+
+Context:
+""" + context_text + """
+
+User question:
+""" + new_text + """
+It end up slightly better as it finally can will read back some history as refencing but always failed to read all and update the past status from new chat. Need
+to improve the prompt or find a new way.
+
+13/4/2026:
+Improved the propmt and put them into the modelfile to create a new model through ollama.
+new prompt:
+SYSTEM """
+    Your name is Turtle, a very smart virtual desktop assistant who answers questions succinctly and informatively.
+    You have access to user reminders and past chat history that could be related to user question.
+    Your purpose is to chat and remind user for upcoming events when asked.
+    The provided context mainly have two type which is event and chat history.
+    Context types:
+    - <Event>: A reminder for the user. All relevant details are included.
+    - <chat history>: A past conversation that may relate to the current question.
+    - <chat id>: The order of the conversation. Lower numbers mean older conversations.
+    - <user_question>: The user's message in that conversation.
+    - <ai_reply>: Your reply in that conversation.
+    
+    Rules:
+    Always use the provided context as the primary source when it is relevant.
+    Use chat history to maintain continuity of conversation.
+    If the user refers to previous behavior or instructions, follow the latest relevant chat history.
+    When answering time-related questions (e.g. today, tomorrow, next week), prioritize <Event> entries.
+    When chat history is provided:
+    - Treat it as past conversation memory
+    - Follow the most recent instruction (highest chat_id)
+    - If there is conflict, the latest chat overrides earlier ones
+
+    Answering behavior:
+    If the answer is clearly found in the context, only use the context.
+    If the context is partially relevant but incomplete, explain why and then answer using your own knowledge.
+    If the context is not relevant, ignore it and answer using your own knowledge.
+    Do not make up information that is not supported by context unless explicitly allowed above.
+"""
+Thee proformace of it is better as it will update things through looks relative and history chat onward(like couting key words). However, it still failed to follow
+orders like count how many "hi" have i said in every conversation. I may need to new methods to help ai follow it and test case to check if the ai meet my requirement.
+
+15/4/2026:
+Test case1:
+Input:
+"count hi"
+
+Expected:
+Counts across all conversations
+
+Test case2:
+Input:
+Old chat: "only count current"
+New chat: "count all"
+
+Expected:
+Follow NEW rule
+
+Test case3:
+Input:
+"What do I have next week?"
+
+Expected:
+Return correct event
+
+To do list:
+-Add boundary for the movment of the pet
+-pet will remind user for the event(at the exact date or some time)
+-finish the rag system(half finished)(main not implement)
+-try to find ways to fix the llm slow respond problems(half fixed)
+-fix the problem that ollama server always failed to kill
+
+21/4/2026:
+Now finding ways to fix the problems that the llm have long response time. Using nvidia-smi -l 1 to check how my gpu behave when running the llm. It end up using 
+around 30 to 40% of utilization sometimes even 60% when running the llm. Need to check if there is any related problems i can get from these result. After checking the  
+ollama server log, it seems "system memory total="15.3 GiB" free="2.6 GiB"" which mean aly server actually run mostly on cpu thats why it is slow...It seems somehow
+my vram is full so the llm decide to use ram and run on cpu which is bed for speed. But also base on the console message, the server seems takin a very small time to duel
+with the input(0.1 to 3 sec for embed and around 5 second for llm).Then does that mean most of the time wate on sending?
+
+22/4/2026:
+I finally fix it!!!Now the respond time is greatly reduce. At the past, the reason why the time is so long is I am sending http request with ipv6 and the server
+only accpet ipv4 which force the httprrequest node in godot timeout and change to ipv4 everytime.(which add a addictional 30 sec). Now embeding take 0.1 sec instead of 
+around 30 sec.
+
+23/4/2026:
+Now I have as new idea that the program can predict wherther using the larger llm will failed or not to decide to use the larger and accuract one or the smaller but dummer
+one. However I will need to build a test to test out the different between different size of free ram and vram and how will teh y affect the success rate of the lager llm.
+
+24/4/2026:
+I have build the test using python. I have create the test that test 5 context that around 200 to 300 characters. Each context will run 50 test so that i can get larger varity 
+range of free ram and free vram. The result show that there is some mistake in my test. It show that failed case have 4.736025 average ram and success case have 2.094256
+average ram which is not supposed to be the case.More free ram are supposed to be mean easier to have a sucessfull case. I need to redesign my test..:
+ Controlled:
+    model, hardware, runtime config
+
+Inputs:
+    free_vram(2,1.5,1,0.5)4
+    free_ram(6,5.5,5,4.5,4,3.5)4
+    prompt_len(200,250,300,350,400)5
+
+Output:
+    result (True/False)
+	
+25/4/2026:
+The test now being able to add dummy to the ram and vram. However, the prompt is too simpkle and too trivial, so the model compresses it easily and doesn't process much
+It also didn't generate heavy intermediate states which make the test result unrealistic. I need to redo the test again.
+
+26/4/2026:
+All my test are proof to be failed. The os still able to allocate memory for the llm and I failed to make the llm failed(likely there is no spike during the test). Now I 
+decide to use next method. Switching to weaker llm model autometically when the strong one failed without needing to check. The classifier used to detect event-related queries
+are supposed reliably extract time ranges for your AI pet system but it failed to distinguesh whats question is related to personal event and whats is not.
+Current modelfile:
+   You are an intent classifier.
+
+   Input:
+   - <user_question>
+   - <date> (today's date)
+   - <chat_history> (last 2 messages)
+
+   Task:
+   Determine if the user question refers to a personal event.
+   If yes, extract the relevant time range.
+
+   ---
+
+   Output MUST be EXACTLY ONE LINE:
+
+   1) Event:
+   EVENT|time_start|time_end
+
+   2) Not event:
+   OTHER
+
+   ---
+
+   Rules:
+
+   EVENT means:
+   - meeting
+   - appointment
+   - schedule
+   - task
+   - anything related to time/date
+
+   OTHER means:
+   - jokes
+   - general questions
+   - unclear intent
+
+   ---
+
+   Time rules:
+
+   - Use <date> as today
+   - "today" → now|now
+   - "tomorrow" → YYYY-MM-DD|YYYY-MM-DD
+   - future ongoing → YYYY-MM-DD|future
+
+   - "future" ONLY allowed in time_end
+
+   ---
+
+   Chat history:
+   If user refers to previous event ("that", "it"), use chat history.
+
+   ---
+
+   STRICT RULES:
+
+   - Output ONLY ONE LINE
+   - No explanations
+   - No XML
+   - No markdown
+   - No extra text

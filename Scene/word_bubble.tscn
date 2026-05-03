@@ -1,0 +1,233 @@
+[gd_scene format=3 uid="uid://bfk3dse8rm0rk"]
+
+[ext_resource type="Script" uid="uid://ddwg1nusyvnyk" path="res://Scene/word_bubble.gd" id="1_034fd"]
+[ext_resource type="Texture2D" uid="uid://coxscqcr7ggxa" path="res://Images/word_bubble.png" id="1_vbbeg"]
+[ext_resource type="Texture2D" uid="uid://c0jcg7mjbefmd" path="res://Images/Button/move/all_button_0001.png" id="2_u43u4"]
+[ext_resource type="Texture2D" uid="uid://cfi2jj0j4400p" path="res://Images/Button/move/all_button_0002.png" id="3_034fd"]
+[ext_resource type="Texture2D" uid="uid://oqe1jgfeibdt" path="res://Images/Button/talk/all_button_0001.png" id="4_u607m"]
+[ext_resource type="Texture2D" uid="uid://pse4aic8r0wl" path="res://Images/Button/talk/all_button_0002.png" id="5_8glyx"]
+[ext_resource type="Texture2D" uid="uid://dpk45ed0vbnmj" path="res://Images/Button/calender/all_button_0001.png" id="6_6wprh"]
+[ext_resource type="Texture2D" uid="uid://bxxmkbho76ra0" path="res://Images/Button/calender/all_button_0002.png" id="7_ck3gh"]
+[ext_resource type="Texture2D" uid="uid://bd3fldsgjnred" path="res://Images/Button/thinking/all_button_2_0002.png" id="9_8glyx"]
+[ext_resource type="Texture2D" uid="uid://d2joqvtvif3h5" path="res://Images/Button/thinking/all_button_2_0001.png" id="10_6wprh"]
+[ext_resource type="Script" uid="uid://hdetcast1u7a" path="res://Scene/saver_loader.gd" id="11_6wprh"]
+[ext_resource type="Script" uid="uid://bvwlgy3q4ierr" path="res://Scene/adding_event_v_box_container.gd" id="11_ar108"]
+[ext_resource type="Script" uid="uid://bgawqslawid8i" path="res://Scene/menu_bar.gd" id="11_ck3gh"]
+
+[node name="word_bubble" type="Node2D" unique_id=1682539632]
+script = ExtResource("1_034fd")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=316653896]
+texture = ExtResource("1_vbbeg")
+
+[node name="MarginContainer" type="MarginContainer" parent="Sprite2D" unique_id=887063905]
+offset_left = -102.0
+offset_top = -89.0
+offset_right = 157.30682
+offset_bottom = -25.0
+scale = Vector2(0.779, 1.5)
+
+[node name="Button_HBoxContainer" type="HBoxContainer" parent="Sprite2D/MarginContainer" unique_id=638420085]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="move_button" type="TextureButton" parent="Sprite2D/MarginContainer/Button_HBoxContainer" unique_id=87388411]
+layout_mode = 2
+size_flags_vertical = 0
+texture_normal = ExtResource("2_u43u4")
+texture_hover = ExtResource("3_034fd")
+
+[node name="chat_button" type="TextureButton" parent="Sprite2D/MarginContainer/Button_HBoxContainer" unique_id=1051603238]
+layout_mode = 2
+texture_normal = ExtResource("4_u607m")
+texture_hover = ExtResource("5_8glyx")
+
+[node name="calender_button" type="TextureButton" parent="Sprite2D/MarginContainer/Button_HBoxContainer" unique_id=1446030002]
+layout_mode = 2
+texture_normal = ExtResource("6_6wprh")
+texture_hover = ExtResource("7_ck3gh")
+
+[node name="text_showing_MarginContainer" type="MarginContainer" parent="Sprite2D/MarginContainer" unique_id=520795107]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Sprite2D/MarginContainer/text_showing_MarginContainer" unique_id=592170292]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Sprite2D/MarginContainer/text_showing_MarginContainer/ScrollContainer" unique_id=1503865296]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="reply_box" type="Label" parent="Sprite2D/MarginContainer/text_showing_MarginContainer/ScrollContainer/VBoxContainer" unique_id=1068103437]
+visible = false
+custom_minimum_size = Vector2(240, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.39607844, 0.39607844, 0.11372549, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TextEdit" type="TextEdit" parent="Sprite2D/MarginContainer/text_showing_MarginContainer/ScrollContainer/VBoxContainer" unique_id=1208805824]
+visible = false
+custom_minimum_size = Vector2(240, 50)
+layout_mode = 2
+placeholder_text = "Type to ask me something..."
+wrap_mode = 1
+
+[node name="Loading_Control" type="Control" parent="Sprite2D/MarginContainer" unique_id=1259874528]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="Sprite2D/MarginContainer/Loading_Control" unique_id=50916051]
+layout_mode = 0
+offset_left = -94.0
+offset_top = -34.0
+offset_right = -30.0
+offset_bottom = 30.0
+scale = Vector2(3, 2)
+size_flags_horizontal = 4
+texture_under = ExtResource("9_8glyx")
+texture_progress = ExtResource("10_6wprh")
+
+[node name="adding_event_VBoxContainer" type="VBoxContainer" parent="Sprite2D/MarginContainer" unique_id=778419645 node_paths=PackedStringArray("template_node")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("11_ar108")
+template_node = NodePath("Event_showing_ScrollContainer/VBoxContainer/Template_CheckBox")
+event_entering_title = "What are you planning to do?"
+event_showing_title = "Current marked event (Click event to delete):"
+
+[node name="Current_select" type="HBoxContainer" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer" unique_id=675832179]
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Current_select" unique_id=1919554774]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Seleted: NA/NA/NA"
+
+[node name="MenuBar" type="MenuBar" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer" unique_id=890808098 node_paths=PackedStringArray("showing_node")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+script = ExtResource("11_ck3gh")
+showing_node = NodePath("../Current_select/Label")
+
+[node name="Date" type="PopupMenu" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" unique_id=436176918]
+oversampling_override = 1.0
+title = "Date"
+position = Vector2i(526, 274)
+visible = true
+max_size = Vector2i(16384, 200)
+
+[node name="Months" type="PopupMenu" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" unique_id=1259747499]
+oversampling_override = 1.0
+title = "Month"
+visible = true
+max_size = Vector2i(16384, 200)
+
+[node name="Year" type="PopupMenu" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" unique_id=2031659212]
+oversampling_override = 1.0
+title = "Year"
+visible = true
+max_size = Vector2i(16384, 200)
+
+[node name="Button" type="Button" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" unique_id=481071710]
+layout_mode = 0
+offset_left = 163.37741
+offset_top = -24.333334
+offset_right = 200.60464
+offset_bottom = 30.666666
+text = "OK"
+
+[node name="Event_showing_ScrollContainer" type="ScrollContainer" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer" unique_id=1055261287]
+visible = false
+custom_minimum_size = Vector2(250, 55)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Event_showing_ScrollContainer" unique_id=2005580877]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Event_showing_ScrollContainer/VBoxContainer" unique_id=1902212037]
+visible = false
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.39607844, 0.39607844, 0.11372549, 1)
+theme_override_font_sizes/font_size = 15
+text = "Current marked event:"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TextEdit" type="TextEdit" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Event_showing_ScrollContainer/VBoxContainer" unique_id=94196500]
+visible = false
+custom_minimum_size = Vector2(240, 50)
+layout_mode = 2
+placeholder_text = "Type to mark it down..."
+wrap_mode = 1
+
+[node name="Template_CheckBox" type="CheckBox" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Event_showing_ScrollContainer/VBoxContainer" unique_id=1533116865]
+visible = false
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/icon_hover_color = Color(0.26438904, 0.264389, 0.264389, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.2673042, 0.26730424, 0.2673042, 1)
+theme_override_font_sizes/font_size = 12
+flat = true
+autowrap_mode = 3
+
+[node name="Choice_menu_HBoxContainer" type="HBoxContainer" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer" unique_id=2094150072]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="Check_button" type="Button" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Choice_menu_HBoxContainer" unique_id=1972769741]
+custom_minimum_size = Vector2(100, 60)
+layout_mode = 2
+text = "Check"
+
+[node name="Add_button" type="Button" parent="Sprite2D/MarginContainer/adding_event_VBoxContainer/Choice_menu_HBoxContainer" unique_id=250005392]
+custom_minimum_size = Vector2(100, 60)
+layout_mode = 2
+text = "Add"
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=1891424511]
+
+[node name="Utilities" type="Node" parent="." unique_id=2146614172]
+
+[node name="SaverLoader" type="Node" parent="Utilities" unique_id=2013239681]
+script = ExtResource("11_6wprh")
+
+[connection signal="back_to_menu" from="." to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_word_bubble_back_to_menu"]
+[connection signal="back_to_menu" from="." to="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" method="_on_word_bubble_back_to_menu"]
+[connection signal="calender_mode" from="." to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_word_bubble_calender_mode"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/Button_HBoxContainer/move_button" to="." method="_on_move_button_pressed"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/Button_HBoxContainer/chat_button" to="." method="_on_chat_button_pressed"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/Button_HBoxContainer/calender_button" to="." method="_on_calender_button_pressed"]
+[connection signal="gui_input" from="Sprite2D/MarginContainer/text_showing_MarginContainer/ScrollContainer/VBoxContainer/TextEdit" to="." method="_on_text_edit_gui_input"]
+[connection signal="comfirm_date" from="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_menu_bar_comfirm_date"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar/Button" to="Sprite2D/MarginContainer/adding_event_VBoxContainer/MenuBar" method="_on_button_pressed"]
+[connection signal="gui_input" from="Sprite2D/MarginContainer/adding_event_VBoxContainer/Event_showing_ScrollContainer/VBoxContainer/TextEdit" to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_text_edit_gui_input"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/adding_event_VBoxContainer/Choice_menu_HBoxContainer/Check_button" to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_check_button_pressed"]
+[connection signal="pressed" from="Sprite2D/MarginContainer/adding_event_VBoxContainer/Choice_menu_HBoxContainer/Add_button" to="Sprite2D/MarginContainer/adding_event_VBoxContainer" method="_on_add_button_pressed"]

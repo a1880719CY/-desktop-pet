@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Saved_event" format=3]
+
+[ext_resource type="Script" path="res://Resource/saved_event.gd" id="1_e74k8"]
+
+[resource]
+script = ExtResource("1_e74k8")
+Reminders = [{
+"Unix": 1775489267,
+"day": "1",
+"event": "ssay hi to someone",
+"month": "3",
+"year": "2028"
+}, {
+"Unix": 1777369311,
+"day": "8",
+"event": "go hiking with friends",
+"month": "7",
+"year": "2026"
+}]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Action" format=3 uid="uid://ddtkvx37upb0i"]
+
+[ext_resource type="Script" uid="uid://w4der4i7nge2" path="res://Resource/action.gd" id="1_jfng0"]
+
+[resource]
+script = ExtResource("1_jfng0")
+name = "sleeping"
+duration = 0.6
+next_actions = PackedStringArray("sleeping", "get_up")
+metadata/_custom_type_script = "uid://w4der4i7nge2"

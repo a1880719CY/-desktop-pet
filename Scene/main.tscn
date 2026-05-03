@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://4jrlp3t40hhc"]
+
+[ext_resource type="PackedScene" uid="uid://c5nforel7mtyy" path="res://Scene/Tutel.tscn" id="1_f6udf"]
+[ext_resource type="Script" uid="uid://bow84feg173cw" path="res://Scene/main.gd" id="1_sblpm"]
+
+[node name="Node2D" type="Node2D" unique_id=1693391341]
+script = ExtResource("1_sblpm")
+
+[node name="Tutel" parent="." unique_id=969585157 instance=ExtResource("1_f6udf")]
+position = Vector2(200, 200)
+scale = Vector2(1.5, 1.5)
+
+[node name="word_appear_Timer" type="Timer" parent="." unique_id=926514815]
+wait_time = 10.0
+one_shot = true
+
+[connection signal="move" from="Tutel" to="." method="_on_tutel_move"]
+[connection signal="timeout" from="word_appear_Timer" to="." method="_on_word_appear_timer_timeout"]
